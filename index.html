@@ -1,0 +1,193 @@
+<!DOCTYPE html>
+<html lang="pt-br">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Meus Links | Redes Sociais</title>
+    <style>
+        /* Estilos base (mantidos) */
+        * { margin: 0; padding: 0; box-sizing: border-box; font-family: 'Segoe UI', sans-serif; }
+        body {
+            background: linear-gradient(-45deg, #ee7752, #e73c7e, #23a6d5, #23d5ab);
+            background-size: 400% 400%;
+            animation: gradient 15s ease infinite;
+            height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            padding: 20px;
+            overflow: hidden; /* Importante para as partículas não criarem barra de rolagem */
+        }
+        @keyframes gradient {
+            0% { background-position: 0% 50%; } 50% { background-position: 100% 50%; } 100% { background-position: 0% 50%; }
+        }
+
+        /* Estilo para o Canvas das Partículas */
+        #particles-canvas {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            z-index: -1; /* Fica atrás de todo o conteúdo */
+        }
+
+        .container {
+            background: rgba(255, 255, 255, 0.15);
+            backdrop-filter: blur(15px);
+            -webkit-backdrop-filter: blur(15px);
+            border: 1px solid rgba(255, 255, 255, 0.2);
+            padding: 40px;
+            border-radius: 30px;
+            width: 100%;
+            max-width: 400px;
+            text-align: center;
+            box-shadow: 0 8px 32px rgba(0, 0, 0, 0.3);
+            z-index: 1; /* Garante que o container fique acima das partículas */
+            position: relative; /* Necessário para z-index funcionar */
+        }
+
+        .profile-img { width: 100px; height: 100px; border-radius: 50%; border: 3px solid white; margin-bottom: 15px; object-fit: cover; }
+        h1 { color: white; font-size: 24px; margin-bottom: 5px; text-shadow: 2px 2px 4px rgba(0,0,0,0.2); }
+        p { color: rgba(255, 255, 255, 0.8); margin-bottom: 30px; font-size: 14px; }
+        .links-area { display: flex; flex-direction: column; gap: 15px; }
+        .link-card {
+            background: white; color: #333; text-decoration: none; padding: 15px;
+            border-radius: 12px; font-weight: 600; transition: all 0.3s ease;
+            display: flex; justify-content: center; align-items: center;
+            box-shadow: 0 4px 6px rgba(0,0,0,0.1);
+        }
+        .link-card:hover { transform: translateY(-3px); background: rgba(255, 255, 255, 0.9); box-shadow: 0 6px 12px rgba(0,0,0,0.2); }
+        .instagram:hover { color: #E1306C; } .youtube:hover { color: #FF0000; }
+        .tiktok:hover { color: #000000; } .discord:hover { color: #5865F2; }
+    </style>
+</head>
+<body>
+
+    <canvas id="particles-canvas"></canvas> <div class="container">
+        <img src="minhafoto.jpg" alt="Foto de Perfil" class="profile-img">
+
+        <h1>Leandro</h1>
+        <p>bem vindo a minha bio!</p>
+
+        <div class="links-area">
+            <a href="https://instagram.com/leandro_vitorio102" target="_blank" class="link-card instagram">📸 Instagram</a>
+            <a href="https://youtube.com" target="_blank" class="link-card youtube">🎥 YouTube</a>
+            <a href="https://www.tiktok.com/@leandro.vitorio3" target="_blank" class="link-card tiktok">🎵 TikTok</a>
+            <a href="https://discord.com/users/481606056863334401" target="_blank" class="link-card discord">👾 Discord</a>
+            <a href="mailto:seuemail@gmail.com" class="link-card">✉️ E-mail de Contato</a>
+        </div>
+    </div>
+
+    <script>
+        const canvas = document.getElementById('particles-canvas');
+        const ctx = canvas.getContext('2d');
+        let particles = [];
+        const numParticles = 80; // Quantidade de partículas
+        let mouse = { x: null, y: null, radius: 100 }; // Raio de atração do mouse
+
+        // Ajusta o tamanho do canvas para a tela
+        function resizeCanvas() {
+            canvas.width = window.innerWidth;
+            canvas.height = window.innerHeight;
+        }
+        window.addEventListener('resize', resizeCanvas);
+        resizeCanvas();
+
+        // Rastreia a posição do mouse
+        window.addEventListener('mousemove', (event) => {
+            mouse.x = event.x;
+            mouse.y = event.y;
+        });
+        window.addEventListener('mouseout', () => {
+            mouse.x = null;
+            mouse.y = null;
+        });
+
+        // Classe para cada partícula
+        class Particle {
+            constructor(x, y, directionX, directionY, size, color) {
+                this.x = x;
+                this.y = y;
+                this.directionX = directionX;
+                this.directionY = directionY;
+                this.size = size;
+                this.color = color;
+            }
+
+            // Desenha a partícula
+            draw() {
+                ctx.beginPath();
+                ctx.arc(this.x, this.y, this.size, 0, Math.PI * 2, false);
+                ctx.fillStyle = this.color;
+                ctx.fill();
+            }
+
+            // Atualiza a posição e comportamento da partícula
+            update() {
+                // Inverte a direção se a partícula atingir as bordas
+                if (this.x + this.size > canvas.width || this.x - this.size < 0) {
+                    this.directionX = -this.directionX;
+                }
+                if (this.y + this.size > canvas.height || this.y - this.size < 0) {
+                    this.directionY = -this.directionY;
+                }
+
+                this.x += this.directionX;
+                this.y += this.directionY;
+
+                // Interação com o mouse (atração/repulsão leve)
+                if (mouse.x && mouse.y) {
+                    let dx = mouse.x - this.x;
+                    let dy = mouse.y - this.y;
+                    let distance = Math.sqrt(dx*dx + dy*dy);
+
+                    if (distance < mouse.radius + this.size) {
+                        if (mouse.x < this.x && this.x < canvas.width - this.size * 10) {
+                            this.x += 2;
+                        }
+                        if (mouse.x > this.x && this.x > this.size * 10) {
+                            this.x -= 2;
+                        }
+                        if (mouse.y < this.y && this.y < canvas.height - this.size * 10) {
+                            this.y += 2;
+                        }
+                        if (mouse.y > this.y && this.y > this.size * 10) {
+                            this.y -= 2;
+                        }
+                    }
+                }
+                this.draw();
+            }
+        }
+
+        // Cria as partículas iniciais
+        function init() {
+            particles = [];
+            for (let i = 0; i < numParticles; i++) {
+                let size = (Math.random() * 5) + 1; // Tamanho entre 1 e 6
+                let x = Math.random() * (canvas.width - size * 2) + size;
+                let y = Math.random() * (canvas.height - size * 2) + size;
+                let directionX = (Math.random() * 0.4) - 0.2; // Velocidade lenta
+                let directionY = (Math.random() * 0.4) - 0.2;
+                let color = `rgba(255, 255, 255, ${Math.random() * 0.6 + 0.2})`; // Transparente
+                particles.push(new Particle(x, y, directionX, directionY, size, color));
+            }
+        }
+
+        // Loop de animação
+        function animate() {
+            requestAnimationFrame(animate);
+            ctx.clearRect(0, 0, canvas.width, canvas.height); // Limpa o canvas
+
+            for (let i = 0; i < particles.length; i++) {
+                particles[i].update();
+            }
+        }
+
+        init();
+        animate();
+
+    </script>
+</body>
+</html>
